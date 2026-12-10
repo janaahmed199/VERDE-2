@@ -1,0 +1,15 @@
+torch @ https://download.pytorch.org/whl/cpu/torch-2.8.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.23.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl
+streamlit
+transformers<5
+sentence-transformers
+faiss-cpu
+scikit-fuzzy
+scipy
+networkx
+numpy
+pandas
+requests
+Pillow
+google-genai
+gdown
