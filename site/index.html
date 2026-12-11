@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>VERDE</title>
+<meta name="claude:search" content="Full simulation of the VERDE cotton leaf disease website: loading screen, language choice, home, how it works, upload, about us, cotton guide and an AI health report in Arabic or English. Resembles a plant diagnosis app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#6b7f4f;--g2:#4f6238;--cream:#fbf8ef;--bg:#8c9d6c;--u:10px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Inter','IBM Plex Sans Arabic',sans-serif}
+body[dir=rtl]{font-family:'IBM Plex Sans Arabic','Inter',sans-serif}
+.page{position:fixed;inset:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}.page.on{opacity:1;visibility:visible}
+.blur{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(28px) saturate(1.3)}
+.stage{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.par{position:absolute;inset:0;transition:transform .25s ease-out}
+.pic{position:absolute;inset:0;background-size:100% 100%;filter:saturate(1.15) contrast(1.05)}
+.ov{position:absolute;inset:0}
+.x{position:absolute;text-align:center;white-space:pre-line;pointer-events:none}
+.hot{position:absolute;border-radius:28%;transition:.45s;outline:none;cursor:pointer}
+.hot:hover,.hot:focus-visible,.hot.drag{background:radial-gradient(closest-side,rgba(255,255,240,.34),rgba(255,255,240,0));box-shadow:0 0 60px 18px rgba(255,255,235,.35);transform:scale(1.04)}
+.hot.pill{border-radius:40px}
+.hot[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:105%;transform:translate(-50%,8px);background:rgba(251,248,239,.92);color:var(--g2);font-size:calc(var(--u)*1.1);padding:.35em .9em;border-radius:20px;white-space:nowrap;opacity:0;transition:.3s;pointer-events:none}
+.hot[data-tip]:hover::after{opacity:1;transform:translate(-50%,0)}
+.nv{position:absolute;right:3.2%;top:2.2%;height:6.8%;display:flex;flex-direction:row-reverse;align-items:center;gap:calc(var(--u)*2.8);direction:ltr;z-index:5}
+.nv a{font-size:calc(var(--u)*1.45);color:#2f3a2a;padding:.35em .2em;position:relative;white-space:nowrap;transition:.3s;cursor:pointer}
+.nv a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:var(--g);transform:scaleX(0);transition:.35s}
+.nv a:hover::after,.nv a.act::after{transform:scaleX(1)}
+.nv a.pill{background:#4d6445;color:#fff;padding:.6em 1.5em;border-radius:99px;box-shadow:0 4px 14px rgba(40,60,30,.3)}
+.nv a.pill::after{display:none}.nv a.pill:hover,.nv a.pill.act{background:#3c5236;transform:translateY(-1px)}
+.tt{font-size:calc(var(--u)*2.6);font-weight:600;color:#6b7a50;line-height:1.2}
+.ts{font-size:calc(var(--u)*1.4);color:#85845f;line-height:1.4}
+.bt{position:absolute;border:0;border-radius:99px;background:#5b7046;color:#fff;font:inherit;font-size:calc(var(--u)*1.4);display:flex;align-items:center;justify-content:center;gap:.6em;cursor:pointer;box-shadow:0 5px 14px rgba(50,70,35,.3);transition:.3s}
+.bt:hover{background:#4a5e38;transform:translateY(-2px)}.bt svg{width:1.5em;height:1.5em}
+.ab1{font-size:calc(var(--u)*2.5);font-weight:700;color:#3f6a38}.ab2{font-size:calc(var(--u)*1.38);line-height:1.75;color:#243024}
+.ab3{font-size:calc(var(--u)*2.3);font-weight:700;color:#3f6a38}.ab4{font-size:calc(var(--u)*1.4);color:#243024}.ab5{font-size:calc(var(--u)*1.38);line-height:1.6;color:#243024}
+body[lang=en] .ab2{font-size:calc(var(--u)*1.22);line-height:1.6}body[lang=en] .ab5{font-size:calc(var(--u)*1.2)}
+.hs{display:flex;flex-direction:column;align-items:center}
+.hs .ic{width:calc(var(--u)*2.7);height:calc(var(--u)*2.7);display:block}.hs svg{width:100%;height:100%;stroke:#3a4a35;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hs b{font-size:calc(var(--u)*1.9);font-weight:600;color:#2f3d2c;margin-top:calc(var(--u)*.8)}
+.hs p{font-size:calc(var(--u)*1.2);line-height:1.55;color:#3b4636;margin-top:calc(var(--u)*.7);padding:0 3%}
+.gh{font-size:calc(var(--u)*3.2);font-weight:600;color:#f1ebcb;text-shadow:0 2px 10px rgba(60,75,35,.55)}
+.gc{position:absolute;border-radius:14px;cursor:pointer;transition:box-shadow .4s;outline:none}
+.gc:hover,.gc:focus-visible{box-shadow:0 0 40px 10px rgba(255,255,230,.5)}
+.gl{position:absolute;left:0;right:0;top:54.5%;text-align:center;font-size:calc(var(--u)*2.3);font-weight:600;color:#3a5237}
+.dp{position:absolute;inset:2%;border-radius:16px;background:linear-gradient(160deg,#f7f2dc,#ebe4c4);box-shadow:0 12px 30px rgba(50,60,30,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7%;text-align:center;opacity:0;transform:scale(.93);pointer-events:none;transition:.45s}
+.gc.open .dp{opacity:1;transform:none}.dp h4{font-size:calc(var(--u)*2.1);color:#3a5237;margin-bottom:.6em}.dp p{font-size:calc(var(--u)*1.28);line-height:1.8;color:#38422f}
+.more{font-size:calc(var(--u)*1.7);color:#f6f2dc;text-shadow:0 2px 8px rgba(40,55,25,.6);animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(calc(var(--u)*.35))}}
+#hero .pic{background-size:133.02% 100%;background-position:center}
+.cb{position:absolute;left:39.56%;top:65.1%;width:20.8%;height:2.55%;border:2px solid rgba(255,255,240,.75);border-radius:99px;background:rgba(255,255,240,.16);overflow:hidden;padding:2px}
+.cb b{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f3ecd0,#fffdf2);transition:width .25s linear;position:relative;overflow:hidden}
+.cb b::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);animation:sh 1.6s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.lm{position:absolute;left:0;right:0;top:74.3%;text-align:center;color:#fbf8ef;font-size:calc(var(--u)*1.15);text-shadow:0 1px 6px rgba(50,70,30,.55)}
+.dots{position:absolute;left:47.1%;top:71.1%;width:5.56%;display:flex;justify-content:space-between}
+.dots i{width:13.5%;aspect-ratio:1;border-radius:50%;background:#fffdf2;box-shadow:0 1px 4px rgba(60,80,30,.3);animation:dp 1.3s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+@keyframes dp{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+#load,#ld2{background:#8c9d6c}#load{z-index:50}
+canvas#p{position:fixed;inset:0;pointer-events:none;z-index:30}
+#modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(70,85,45,.45);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:.5s}
+#modal.on{opacity:1;visibility:visible}
+.card{width:min(440px,90vw);background:rgba(251,248,239,.95);color:var(--g2);border-radius:28px;padding:22px;text-align:center;box-shadow:0 30px 80px rgba(40,55,20,.35);transform:translateY(20px) scale(.96);transition:.5s}
+#modal.on .card{transform:none}.card img{width:100%;max-height:48vh;object-fit:cover;border-radius:18px}
+.card h2{font-weight:600;font-size:22px;margin:16px 0 4px}.card p{font-size:14px;opacity:.75;margin-bottom:16px;word-break:break-all;white-space:pre-line}
+.btn{border:0;background:var(--g);color:#fff;padding:.8em 1.6em;border-radius:40px;font:inherit;font-size:15px;margin:4px;cursor:pointer;transition:.3s}.btn:hover{background:var(--g2);transform:translateY(-2px)}.btn.o{background:transparent;color:var(--g2);border:1.5px solid var(--g)}
+#toast{position:fixed;z-index:70;left:50%;bottom:28px;transform:translate(-50%,30px);background:var(--cream);color:var(--g2);padding:.7em 1.4em;border-radius:30px;opacity:0;transition:.5s;font-size:15px}#toast.on{opacity:1;transform:translate(-50%,0)}
+#lgb{position:fixed;left:14px;bottom:14px;z-index:40;display:none;border:0;border-radius:99px;background:rgba(251,248,239,.9);color:var(--g2);font:inherit;font-size:14px;font-weight:600;padding:.55em 1.1em;cursor:pointer;box-shadow:0 4px 14px rgba(40,60,30,.25)}
+/*site-layout*/
+.stage{width:var(--sw,100vw);height:var(--sh,100vh);aspect-ratio:auto}
+.pic{background-size:100% 100%}#hero .pic{background-size:100% 100%!important}
+#bk,#more{display:flex;align-items:center;justify-content:center}#more{align-items:flex-end;padding-bottom:1.2%}
+.arw{width:46%;height:auto;max-height:100%;filter:drop-shadow(0 2px 6px rgba(40,55,25,.55))}.arw path{fill:none;stroke:#fffdf2;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#more .arw{animation:bob 2.2s ease-in-out infinite}
+/* simple result content inside the existing upload modal */
+.card{max-height:88vh;overflow-y:auto}
+#resultText{display:none;text-align:start;white-space:normal;line-height:1.55;margin:14px 0 8px;color:var(--g2)}
+#resultText .result-head{font-size:19px;font-weight:700;margin-bottom:4px;text-align:center}
+#resultText .result-confidence{text-align:center;font-size:14px;margin-bottom:12px;opacity:.8}
+#resultText .result-section{padding:9px 11px;margin:8px 0;background:rgba(107,127,79,.09);border-radius:13px}
+#resultText .result-section b{display:block;margin-bottom:3px;font-size:14px}
+#resultText .result-section p{font-size:13px;white-space:pre-line;margin:0;opacity:1}
+#modal.result-mode #pv,#modal.result-mode #mn{display:none}
+#modal.result-mode #resultText{display:block}
+</style></head><body dir="ltr" lang="en">
+<div id="load" class="page on"><div class="blur"></div><div class="stage"><div class="par"><div class="pic" style="background-image:url('images/01_loading.jpg')"></div><div class="ov"><div class="cb"><b id="bar"></b></div><div class="dots"><i></i><i></i><i></i></div><div class="lm" id="pct">0%</div></div></div></div></div>
+<div id="ld2" class="page"><div class="blur"></div><div class="stage"><div class="par"><div class="pic"></div><div class="ov"><div class="cb"><b id="bar2"></b></div><div class="dots"><i></i><i></i><i></i></div><div class="lm" id="l2m"></div></div></div></div></div>
+<div id="lang" class="page"><div class="blur"></div><div class="stage"><div class="par"><div class="pic"></div><div class="ov"><a class="hot pill" data-go="en" tabindex="0" data-tip="English" style="left:30.26%;top:52.08%;width:18.32%;height:25.78%"></a><a class="hot pill" data-go="ar" tabindex="0" data-tip="العربية" style="left:52.16%;top:52.08%;width:17.80%;height:25.78%"></a></div></div></div></div>
+<div id="hero" class="page"><div class="blur"></div><div class="stage"><div class="par"><div class="pic"></div><div class="ov"><a class="hot" id="bk" tabindex="0" style="left:48.37%;top:68.7%;width:5.61%;height:8.7%"></a><a class="hot" id="more" tabindex="0" style="left:48.37%;top:82.3%;width:5.61%;height:14.4%"></a><div class="x more" data-i="more" style="left:40%;width:20%;top:83.4%"></div></div></div></div></div>
+<div id="up" class="page"><div class="blur"></div><div class="stage"><div class="par"><div class="pic"></div><div class="ov" data-nav><a class="hot" id="drop" tabindex="0" style="left:30.16%;top:17.58%;width:38.52%;height:59.24%"></a><div class="x tt" data-i="upT" style="left:25%;width:50%;top:42.7%"></div><div class="x ts" data-i="upS" style="left:30%;width:40%;top:50.4%"></div><button id="choose" class="bt" style="left:41.06%;top:60.16%;width:17.88%;height:6.64%"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span data-i="upB"></span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><a class="hot" data-p="lang" tabindex="0" style="left:5.09%;top:1.04%;width:16.35%;height:8.07%"></a></div></div></div></div>
+<div id="about" class="page"><div class="blur"></div><div class="stage"><div class="par"><div class="pic"></div><div class="ov" data-nav><a class="hot" data-p="lang" tabindex="0" style="left:4.22%;top:3.26%;width:17.81%;height:8.07%"></a><div class="x ab1" data-i="abT" style="left:20%;width:60%;top:19%"></div><div class="x ab2" data-i="abP" style="left:21.5%;width:57%;top:27.4%"></div><div class="x ab3" data-i="tmT" style="left:30%;width:40%;top:50%"></div><div class="x ab4" data-i="tmS" style="left:25%;width:50%;top:57.6%"></div><div class="x ab5" data-i="tmL" style="left:22%;width:56%;top:62.2%"></div></div></div></div></div>
+<div id="how" class="page"><div class="blur"></div><div class="stage"><div class="par"><div class="pic"></div><div class="ov" data-nav><a class="hot" data-p="lang" tabindex="0" style="left:4.80%;top:0.78%;width:16.72%;height:8.33%"></a><div class="hs x" style="left:68.46%;width:21.1%;top:38.6%"><i class="ic"></i><b></b><p></p></div><div class="hs x" style="left:40.70%;width:21.1%;top:38.6%"><i class="ic"></i><b></b><p></p></div><div class="hs x" style="left:12.28%;width:21.1%;top:38.6%"><i class="ic"></i><b></b><p></p></div></div></div></div></div>
+<div id="guide" class="page"><div class="blur"></div><div class="stage"><div class="par"><div class="pic"></div><div class="ov" data-nav><a class="hot" data-p="lang" tabindex="0" style="left:5.09%;top:1.04%;width:16.35%;height:8.07%"></a><div class="x gh" data-i="gdT" style="left:22%;width:56%;top:19.2%"></div><div class="gc" data-k="soil" tabindex="0" style="left:64.10%;top:29.69%;width:23.47%;height:51.04%"><div class="gl"></div><div class="dp"><h4></h4><p class="dt"></p></div></div><div class="gc" data-k="clim" tabindex="0" style="left:38.95%;top:29.69%;width:23.55%;height:51.04%"><div class="gl"></div><div class="dp"><h4></h4><p class="dt"></p></div></div><div class="gc" data-k="water" tabindex="0" style="left:13.95%;top:29.69%;width:23.40%;height:51.04%"><div class="gl"></div><div class="dp"><h4></h4><p class="dt"></p></div></div></div></div></div></div>
+<input type="file" id="file" accept="image/*" hidden><canvas id="p"></canvas>
+<div id="modal"><div class="card"><img id="pv" alt=""><h2 id="mt"></h2><p id="mn"></p><div id="resultText"></div><button class="btn" id="ok"></button><button class="btn o" id="again"></button></div></div>
+<div id="toast"></div><button id="lgb" aria-label="language"></button>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const D={ar:{"nUp": "ارفع صورة", "nHm": "الرئيسية", "more": "اكتشف المزيد", "nAb": "من نحن", "nHw": "كيف يعمل", "nGd": "دليل القطن", "upT": "ارفع صورتك هنا", "upS": "اسحب الصورة وأفلتها هنا\nأو اضغط للاختيار", "upB": "اختر صورة", "abT": "عن المشروع - نظام VERDE", "abP": "نظام ذكي لتشخيص أمراض أوراق القطن وتقديم التوصيات الزراعية عبر 3 مراحل: الرؤية الحاسوبية (EfficientNet-B0) لتصنيف الأمراض، والنموذج البيئي (Fuzzy) لتقييم مخاطر الطقس، ونظام RAG لتقديم خطط العلاج والوقاية بالمصادر.", "tmT": "فريق العمل", "tmS": "طالبات كلية الحاسبات والمعلومات:", "tmL": "• دينا وبسملة وجني — الفرقة الرابعة (تخصص الذكاء الاصطناعي)\n• مريم — الفرقة الثالثة (تخصص الذكاء الاصطناعي)\n• سارة — الفرقة الثالثة (تخصص هندسة البرمجيات)", "hw": [["اختر الصورة", "صوّر ورقة القطن عن قرب في ضوء النهار، وتأكد أن الصورة واضحة."], ["ارفع الصورة", "اضغط على زر الرفع واختر الصورة من هاتفك أو من الملفات مباشرة."], ["احصل على نتيجة", "ستعرض لك المرض المحتمل ونسبة الثقة وطرق العلاج والوقاية."]], "gdT": "الظروف المناسبة لزراعة القطن", "soil": "التربة", "clim": "المناخ", "water": "المياه", "soilT": "التربة الطينية الرملية أو الطميية المتوازنة، العميقة وجيدة الصرف والتهوية.", "climT": "يحتاج القطن إلى مناخ دافئ إلى حار ومشمس مع فترة نمو طويلة خالية من الصقيع، وتتراوح درجات الحرارة المناسبة لنموه غالباً بين 15 و35 درجة مئوية.", "waterT": "يحتاج محصول القطن إلى إمداد مائي منتظم يبلغ إجماليه عادةً ما بين 400 و600 ملم خلال الموسم حسب المناخ ونوع التربة، مع الاعتماد على الري التكميلي أو الأساسي في المناطق قليلة الأمطار.", "sel": "تم اختيار العربية", "ana": "جاري التحليل…", "err": "تعذّر الاتصال بالموديل", "conf": "نسبة الثقة", "bad": "من فضلك اختر ملف صورة", "done": "صورتك بتتفتح دلوقتي 🌿", "mt": "الصورة جاهزة", "ok": "متابعة", "again": "اختر صورة أخرى", "prep": "جاري تجهيز حديقتك…"},en:{"nUp": "Upload", "nHm": "Home", "more": "Discover more", "nAb": "About Us", "nHw": "How It Works", "nGd": "Cotton Guide", "upT": "Upload Your Image", "upS": "Drag & drop your photo here\nor click to browse", "upB": "Choose Image", "abT": "About the Project – VERDE System", "abP": "A smart system for diagnosing cotton leaf diseases and giving farming recommendations in 3 stages: computer vision (EfficientNet-B0) to classify diseases, an environmental model (Fuzzy) to assess weather risk, and a RAG system that delivers treatment and prevention plans with sources.", "tmT": "The Team", "tmS": "Students of the Faculty of Computers and Information:", "tmL": "• Dina, Basmala & Jana — 4th year (Artificial Intelligence)\n• Mariam — 3rd year (Artificial Intelligence)\n• Sara — 3rd year (Software Engineering)", "hw": [["Choose a Photo", "Take a close-up photo of the cotton leaf in daylight and make sure the image is clear."], ["Upload the Photo", "Press the upload button and pick the photo from your phone or files directly."], ["Get a Result", "You will see the likely disease, the confidence level, and treatment and prevention methods."]], "gdT": "Ideal Conditions for Growing Cotton", "soil": "Soil", "clim": "Climate", "water": "Water", "soilT": "Balanced sandy-clay or loamy soil that is deep, well drained and well aerated.", "climT": "Cotton needs a warm to hot, sunny climate with a long frost-free growing season; suitable temperatures are generally between 15 and 35 °C.", "waterT": "Cotton needs a regular water supply, typically 400–600 mm over the season depending on climate and soil type, relying on supplementary or primary irrigation in low-rainfall areas.", "sel": "English selected", "ana": "Analyzing…", "err": "Could not reach the model", "conf": "Confidence", "bad": "Please choose an image file", "done": "Your image is blooming 🌿", "mt": "Image ready", "ok": "Continue", "again": "Choose another", "prep": "Preparing your garden…"}};
+let lang='en',cur='load';
+const API_URL='/api/predict';
+let picked=null;
+const IM={lang:'images/02_lang.jpg',hero:'images/03_hero.jpg',up:'images/04_up.jpg',about:'images/05_about.jpg',how:'images/06_how.jpg',guide:'images/07_guide.jpg'};
+const SECOND_LOADER=false;
+const IC=['<svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>','<svg viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>','<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'];
+const NV='<nav class="nv"><a class="pill" data-p="up" data-i="nUp"></a><a data-p="hero" data-i="nHm"></a><a data-p="about" data-i="nAb"></a><a data-p="how" data-i="nHw"></a><a data-p="guide" data-i="nGd"></a></nav>';
+$$('.ov[data-nav]').forEach(o=>o.insertAdjacentHTML('afterbegin',NV));
+const lb0=$('#load .pic').style.backgroundImage;$$('#load .blur,#ld2 .blur,#ld2 .pic').forEach(e=>e.style.backgroundImage=lb0);
+Object.entries(IM).forEach(([k,v])=>$$('#'+k+' .pic,#'+k+' .blur').forEach(e=>e.style.backgroundImage='url('+v+')'));
+function render(){const d=D[lang];$$('[data-i]').forEach(e=>e.textContent=d[e.dataset.i]);const o=lang==='ar'?[0,1,2]:[2,1,0];
+ $$('.hs').forEach((e,i)=>{const n=o[i],s=d.hw[n];e.querySelector('.ic').innerHTML=IC[n];e.querySelector('b').textContent=(lang==='en'?(n+1)+' · ':'')+s[0];e.querySelector('p').textContent=s[1]});
+ $$('.gc').forEach(e=>{const k=e.dataset.k;e.querySelector('.gl').textContent=d[k];e.querySelector('h4').textContent=d[k];e.querySelector('.dt').textContent=d[k+'T']});
+ $('#lgb').textContent=lang==='ar'?'EN':'ع';const od=lang==='ar'?['up','hero','about','how','guide']:['up','guide','how','about','hero'];$$('.nv').forEach(n=>od.forEach(k=>n.appendChild(n.querySelector('[data-p="'+k+'"]'))));$('#mt').textContent=d.mt;$('#bk').dataset.tip=lang==='ar'?'تغيير اللغة':'Change language';$('#ok').textContent=d.ok;$('#again').textContent=d.again}
+function setLang(l){lang=l;document.documentElement.lang=l;document.body.lang=l;document.body.dir=l==='ar'?'rtl':'ltr';render()}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),2200)}
+function show(id){cur=id;$$('.page').forEach(p=>p.classList.toggle('on',p.id===id));reg();$$('.nv a').forEach(a=>a.classList.toggle('act',a.dataset.p===id));$$('.gc').forEach(g=>g.classList.remove('open'));$('#lgb').style.display=['hero','up','about','how','guide'].includes(id)?'block':'none'}
+function go2(){show('ld2');$('#l2m').textContent='';const b=$('#bar2');b.style.width='0';let v=0;const i=setInterval(()=>{v+=1.6+Math.random()*2.4;if(v>=100){v=100;clearInterval(i);setTimeout(()=>show('hero'),450)}b.style.width=v+'%'},50)}
+setLang('en');
+let pr=0,ready=false;
+Promise.all([lb0.slice(5,-2),...Object.values(IM)].map(u=>{const i=new Image();i.src=u;return i.decode?i.decode().catch(()=>{}):0})).then(()=>ready=true);
+const iv=setInterval(()=>{pr=Math.min(pr+(ready?6:1.4)+Math.random()*2,ready?100:90);$('#bar').style.width=pr+'%';$('#pct').textContent=Math.floor(pr)+'%';if(pr>=100){clearInterval(iv);setTimeout(()=>show('lang'),400)}},60);
+$$('[data-go]').forEach(a=>a.onclick=()=>{setLang(a.dataset.go);toast(D[lang].sel);setTimeout(SECOND_LOADER?go2:()=>show('hero'),700)});
+$$('[data-p]').forEach(a=>a.onclick=()=>show(a.dataset.p));$('#more').onclick=()=>show('how');$('#bk').onclick=()=>show('lang');
+$$('.hot,.gc').forEach(h=>h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}});
+$$('.gc').forEach(g=>g.onclick=()=>{const o=g.classList.contains('open');$$('.gc').forEach(x=>x.classList.remove('open'));if(!o)g.classList.add('open')});
+$('#lgb').onclick=()=>{setLang(lang==='ar'?'en':'ar')};
+const f=$('#file');$('#choose').onclick=e=>{e.stopPropagation();f.click()};$('#drop').onclick=()=>f.click();
+function take(file){if(!file||!file.type.startsWith('image/')){toast(D[lang].bad);return}
+ picked=file;$('#modal').classList.remove('result-mode');$('#resultText').innerHTML='';$('#ok').textContent=D[lang].ok;$('#again').textContent=D[lang].again;const r=new FileReader();r.onload=()=>{$('#pv').src=r.result;$('#mn').textContent=file.name+' · '+(file.size/1024).toFixed(0)+' KB';$('#modal').classList.add('on')};r.readAsDataURL(file)}
+f.onchange=()=>{take(f.files[0]);f.value=''};
+['dragover','dragenter'].forEach(e=>addEventListener(e,ev=>{ev.preventDefault();$('#drop').classList.add('drag')}));
+['dragleave','drop'].forEach(e=>addEventListener(e,ev=>{ev.preventDefault();$('#drop').classList.remove('drag')}));
+addEventListener('drop',e=>{if(cur==='up')take(e.dataTransfer.files[0])});
+$('#again').onclick=()=>{$('#modal').classList.remove('on');f.click()};
+let mx=innerWidth/2,my=innerHeight/2;
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+const cv=$('#p'),c=cv.getContext('2d');let W,H,SX,SY,SW,SH;
+function reg(){SW=Math.min(W,H*16/9);SH=SW*9/16;SX=(W-SW)/2;SY=(H-SH)/2;document.documentElement.style.setProperty('--u',SW/100+'px')}
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;reg()}rs();addEventListener('resize',rs);
+function mk(b){const s=document.createElement('canvas');s.width=s.height=80;const x=s.getContext('2d');if(b)x.filter='blur('+b+'px)';x.translate(40,40);
+ const g=x.createLinearGradient(-26,-8,26,10);g.addColorStop(0,'#fffef9');g.addColorStop(.6,'#f6efdf');g.addColorStop(1,'#e6dbc2');
+ x.fillStyle=g;x.beginPath();x.moveTo(-26,0);x.bezierCurveTo(-20,-22,10,-24,26,-5);x.bezierCurveTo(28,7,10,19,-5,15);x.bezierCurveTo(-16,13,-24,8,-26,0);x.fill();
+ x.strokeStyle='rgba(205,190,155,.45)';x.lineWidth=.8;x.stroke();x.strokeStyle='rgba(215,200,165,.35)';x.beginPath();x.moveTo(-22,0);x.quadraticCurveTo(0,-4,20,-2);x.stroke();return s}
+const SP=[mk(2.6),mk(.8),mk(2.2)];
+function np(r){const l=Math.random()<.45?0:Math.random()<.65?1:2;const sc=[.2+Math.random()*.12,.34+Math.random()*.16,.7+Math.random()*.35][l];return{l,sc,x:SX+Math.random()*SW,y:r?SY+Math.random()*SH:SY-30,vy:[.35,.6,.95][l]*(.8+Math.random()*.5),vx:0,ph:Math.random()*6,pf:.008+Math.random()*.014,tl:Math.random()*6,tf:.012+Math.random()*.02,rot:Math.random()*6,vr:(Math.random()-.5)*.012,a:[.55,.9,.8][l]}}
+const P=Array.from({length:30},()=>np(true));
+function loop(){c.clearRect(0,0,W,H);c.save();c.beginPath();c.rect(SX,SY,SW,SH);c.clip();
+ P.forEach((p,i)=>{p.ph+=p.pf;p.tl+=p.tf;const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy)||1;
+  if(p.l>0&&d<140){const k=(140-d)/140;p.vx+=dx/d*k*.35;p.vy+=dy/d*k*.08}
+  p.vx*=.97;p.x+=Math.sin(p.ph)*.6+p.vx+.18;p.y+=p.vy+Math.cos(p.tl)*.18;p.rot+=p.vr+Math.sin(p.ph)*.006+p.vx*.01;
+  if(p.y>SY+SH+40||p.x>SX+SW+40||p.x<SX-60)P[i]=np(false);
+  c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,.25+.75*Math.abs(Math.cos(p.tl)));c.globalAlpha=p.a;
+  const z=80*p.sc;c.drawImage(SP[p.l],-z/2,-z/2,z,z);c.restore()});
+ c.restore();requestAnimationFrame(loop)}loop();
+/*site-layout-sizing*/
+reg=function(){const r=W/H;let w,h;if(r>=1.3&&r<=2.5){w=W;h=H}else{w=Math.min(W,H*16/9);h=w*9/16}
+ SW=w;SH=h;SX=(W-w)/2;SY=(H-h)/2;const R=document.documentElement.style;R.setProperty('--sw',w+'px');R.setProperty('--sh',h+'px');R.setProperty('--u',Math.min(w,h*16/9)/100+'px')};rs();
+const AU='<svg class="arw" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>',AD='<svg class="arw" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>';
+$('#bk').innerHTML=AU;$('#more').innerHTML=AD;
+const _show=show;show=function(id){_show(id);$('#p').style.display=''};
+
+function sectionText(items){
+ if(!Array.isArray(items)) return '';
+ return items.map(x=>typeof x==='string'?x:(x&&x.text)||'').filter(Boolean).join('\n');
+}
+function showSimpleResult(j,l){
+ const ar=l==='ar', S=j.sections||{}, healthy=j.layout==='healthy';
+ const names={
+  'Bacterial Blight':ar?'اللفحة البكتيرية':'Bacterial Blight',
+  'Fusarium Wilt':ar?'ذبول الفيوزاريوم':'Fusarium Wilt',
+  'Healthy Leaf':ar?'ورقة سليمة':'Healthy Leaf'
+ };
+ const disease=ar?(j.disease_ar||names[j.disease_en]||j.disease_en):(j.disease_en||j.disease_ar||'');
+ const conf=Math.max(0,Math.min(100,Number(j.confidence)||0));
+ const fields=healthy
+  ? [[ar?'الحالة':'Status',sectionText(S.keep)|| (ar?'الورقة سليمة.':'The leaf appears healthy.')]]
+  : [
+    [ar?'عن الحالة':'About',sectionText(S.about)],
+    [ar?'العلاج':'Treatment',sectionText(S.treatment)],
+    [ar?'الوقاية':'Prevention',sectionText(S.keep)||sectionText(S.prevention)]
+   ];
+ const root=$('#resultText');root.innerHTML='';
+ const head=document.createElement('div');head.className='result-head';head.textContent=disease|| (ar?'نتيجة التحليل':'Analysis result');root.appendChild(head);
+ const confidence=document.createElement('div');confidence.className='result-confidence';confidence.textContent=(ar?'نسبة الثقة: ':'Confidence: ')+conf.toFixed(1)+'%';root.appendChild(confidence);
+ fields.forEach(([label,value])=>{if(!value)return;const box=document.createElement('div');box.className='result-section';const title=document.createElement('b');title.textContent=label;const body=document.createElement('p');body.textContent=value;box.append(title,body);root.appendChild(box)});
+ if(j.risk&&j.risk.level){const box=document.createElement('div');box.className='result-section';const title=document.createElement('b');title.textContent=ar?'مخاطر الطقس':'Weather risk';const body=document.createElement('p');body.textContent=String(j.risk.level)+(j.risk.score!=null?' ('+j.risk.score+'/100)':'');box.append(title,body);root.appendChild(box)}
+ $('#mt').textContent=ar?'نتيجة التحليل':'Analysis result';
+ $('#ok').textContent=ar?'العودة للرئيسية':'Back to Home';
+ $('#again').textContent=ar?'تحليل صورة أخرى':'Analyze another image';
+ $('#modal').classList.add('result-mode');
+ $('#modal').classList.add('on');
+}
+$('#again').onclick=()=>{
+ $('#modal').classList.remove('on','result-mode');$('#resultText').innerHTML='';
+ $('#ok').textContent=D[lang].ok;$('#again').textContent=D[lang].again;
+ f.click();
+};
+</script></body></html>
