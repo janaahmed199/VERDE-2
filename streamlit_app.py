@@ -16,7 +16,7 @@ from torchvision import transforms
 from torchvision.models import efficientnet_b0
 from transformers import pipeline
 
-st.set_page_config(page_title="VERDE", page_icon="🌿")
+st.set_page_config(page_title="VERDE", page_icon="🌿", layout="wide")
 try:
     os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
 except Exception:
@@ -505,806 +505,143 @@ def chat_html(result, lang):
 
 # ---------- الواجهة ----------
 
+# ---------- واجهة VERDE ----------
+import base64, io, shutil
+from pathlib import Path
+import streamlit.components.v1 as components
 
-# ============================================================
-# VERDE | PREMIUM COTTON EXPERIENCE
-# UI ONLY — preserves the existing VERDE AI pipeline
-# ============================================================
+DRIVE_URL = "https://drive.google.com/drive/folders/1E6D1HxN3fzJjbH8C6j3KW6p6wAbUCdaP"
+IMAGE_NAMES = [
+    ("Loading", "01_loading.jpg"), ("Choose Language", "02_lang.jpg"),
+    ("home", "03_hero.jpg"), ("upload", "04_up.jpg"), ("about us", "05_about.jpg"),
+    ("how to usxe", "06_how.jpg"), ("guide cotton", "07_guide.jpg"),
+    ("healthy leaf report", "08_report_healthy.jpeg"), ("report 1", "09_report_disease.jpeg"),
+]
 
-lang_choice = st.radio(
-    "Language / اللغة",
-    ["العربية", "English"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key="verde_language"
-)
-
-lang = "ar" if lang_choice == "العربية" else "en"
-ar = lang == "ar"
-direction = "rtl" if ar else "ltr"
-
-# -------------------- TRANSLATIONS --------------------
-
-T = {
-    "ar": {
-        "subtitle": "مستشارك الذكي لصحة نبات القطن",
-        "description": "اكتشف أمراض أوراق القطن، وافهم تأثير الظروف البيئية، واحصل على إرشادات زراعية مبنية على المعرفة والمصادر.",
-        "vision": "تحليل الصور",
-        "weather": "تحليل البيئة",
-        "advisor": "المستشار الذكي",
-        "upload_title": "ابدأ بفحص ورقة القطن",
-        "upload_desc": "ارفع صورة واضحة لورقة القطن لبدء التحليل الذكي",
-        "upload": "اختار صورة ورقة القطن",
-        "formats": "JPG · JPEG · PNG · WEBP",
-        "analyze": "ابدأ التحليل الذكي",
-        "preview": "معاينة الصورة",
-        "results": "تقرير تحليل VERDE",
-        "disease": "المرض المكتشف",
-        "confidence": "نسبة ثقة الموديل",
-        "risk": "مستوى الخطر البيئي",
-        "score": "درجة الخطر",
-        "weather_title": "الظروف الجوية",
-        "temperature": "درجة الحرارة",
-        "humidity": "الرطوبة",
-        "rain": "الأمطار",
-        "recommendations": "التوصيات والإرشادات الزراعية",
-        "waiting": "بانتظار صورة ورقة القطن",
-        "loading": "جاري تحليل الصورة والبيانات البيئية...",
-        "invalid": "الصورة لا تبدو ورقة نبات واضحة. جرّب صورة أقرب وفي إضاءة جيدة.",
-        "no_weather": "بيانات الطقس غير متاحة لهذا التحليل.",
-        "footer": "نحو زراعة قطن أكثر ذكاءً واستدامة",
-        "system": "منظومة التحليل الذكي",
-        "step1": "اكتشاف المرض باستخدام الذكاء الاصطناعي",
-        "step2": "تقييم عوامل الطقس باستخدام Fuzzy Logic",
-        "step3": "استرجاع المعرفة وتوليد التوصيات",
-        "healthy": "ورقة سليمة",
-        "not_applicable": "غير منطبق",
-    },
-    "en": {
-        "subtitle": "Your Intelligent Cotton Health Advisor",
-        "description": "Detect cotton leaf diseases, understand environmental conditions, and receive evidence-based agricultural guidance.",
-        "vision": "Image Analysis",
-        "weather": "Environmental Analysis",
-        "advisor": "AI Advisor",
-        "upload_title": "Start Your Cotton Leaf Check",
-        "upload_desc": "Upload a clear cotton leaf image to begin the intelligent analysis.",
-        "upload": "Choose a cotton leaf image",
-        "formats": "JPG · JPEG · PNG · WEBP",
-        "analyze": "Start Smart Analysis",
-        "preview": "Image Preview",
-        "results": "VERDE Analysis Report",
-        "disease": "Detected Disease",
-        "confidence": "Model Confidence",
-        "risk": "Environmental Risk",
-        "score": "Risk Score",
-        "weather_title": "Weather Conditions",
-        "temperature": "Temperature",
-        "humidity": "Humidity",
-        "rain": "Rainfall",
-        "recommendations": "Agricultural Recommendations",
-        "waiting": "Waiting for a cotton leaf image",
-        "loading": "Analyzing image and environmental data...",
-        "invalid": "This does not look like a clear leaf image. Try a closer photo with good lighting.",
-        "no_weather": "Weather data is not available for this analysis.",
-        "footer": "Towards smarter and more sustainable cotton farming",
-        "system": "Intelligent Analysis System",
-        "step1": "AI-powered disease detection",
-        "step2": "Fuzzy Logic environmental risk assessment",
-        "step3": "Knowledge retrieval and recommendations",
-        "healthy": "Healthy Leaf",
-        "not_applicable": "Not Applicable",
-    }
-}[lang]
-
-# -------------------- PREMIUM STYLING --------------------
-
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap');
-
-:root {
-    --forest: #183D2B;
-    --deep: #244F37;
-    --leaf: #63866A;
-    --sage: #A9BBA2;
-    --cream: #F8F8F1;
-    --cotton: #FFFDF7;
-    --gold: #C5A66A;
-    --ink: #26372C;
-    --muted: #7C887D;
-    --line: #E7EADF;
-}
-
-.stApp {
-    background:
-        radial-gradient(ellipse at 5% 15%, rgba(199,215,190,.18), transparent 32%),
-        radial-gradient(ellipse at 95% 65%, rgba(220,205,163,.12), transparent 30%),
-        #F8F9F5;
-    color: var(--ink);
-}
-
-html, body, [class*="css"] {
-    font-family: 'Cairo', 'DM Sans', sans-serif;
-}
-
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-[data-testid="stAppViewContainer"] > .main .block-container {
-    max-width: 1220px;
-    padding: 1.5rem 2rem 3rem;
-}
-
-#MainMenu, footer {
-    visibility: hidden;
-}
-
-.stRadio > label {
-    display: none;
-}
-
-.stRadio [role="radiogroup"] {
-    justify-content: flex-end;
-    gap: 8px;
-}
-
-.stRadio [role="radiogroup"] label {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 30px;
-    padding: 7px 15px;
-    font-size: 13px;
-}
-
-.stRadio [role="radiogroup"] label:has(input:checked) {
-    background: var(--forest);
-    color: white;
-    border-color: var(--forest);
-}
-
-.verde-hero {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(115deg, #163A29 0%, #28583D 65%, #527A57 100%);
-    border-radius: 27px;
-    padding: 42px 45px;
-    color: white;
-    min-height: 250px;
-    box-shadow: 0 18px 45px rgba(29,65,43,.15);
-    margin: 12px 0 27px;
-}
-
-.verde-hero:before {
-    content: "";
-    position: absolute;
-    width: 340px;
-    height: 340px;
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 50%;
-    right: -85px;
-    top: -160px;
-}
-
-.verde-hero:after {
-    content: "";
-    position: absolute;
-    width: 220px;
-    height: 220px;
-    border: 1px solid rgba(255,255,255,.10);
-    border-radius: 50%;
-    right: 90px;
-    bottom: -160px;
-}
-
-.hero-content {
-    position: relative;
-    z-index: 2;
-}
-
-.hero-brand {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 58px;
-    font-weight: 800;
-    letter-spacing: 5px;
-    line-height: 1;
-    color: #FFFFFF;
-    margin: 0;
-}
-
-.hero-brand span {
-    color: #D7C49A;
-}
-
-.hero-subtitle {
-    font-size: 21px;
-    font-weight: 700;
-    color: #F5F5E9;
-    margin-top: 13px;
-}
-
-.hero-description {
-    font-size: 14px;
-    line-height: 1.9;
-    color: #DCE8DA;
-    max-width: 690px;
-    margin-top: 8px;
-}
-
-.hero-pill {
-    display: inline-block;
-    padding: 7px 15px;
-    border: 1px solid rgba(255,255,255,.23);
-    background: rgba(255,255,255,.09);
-    border-radius: 30px;
-    color: #F4E9CC;
-    font-size: 12px;
-    margin-top: 17px;
-}
-
-.cotton-art {
-    position: absolute;
-    z-index: 1;
-    right: 38px;
-    top: 10px;
-    width: 195px;
-    opacity: .9;
-}
-
-.section-heading {
-    color: var(--forest);
-    font-size: 21px;
-    font-weight: 800;
-    margin: 12px 0 5px;
-}
-
-.section-caption {
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 18px;
-}
-
-.panel {
-    background: rgba(255,255,255,.93);
-    border: 1px solid var(--line);
-    border-radius: 21px;
-    padding: 23px;
-    box-shadow: 0 7px 24px rgba(38,62,41,.045);
-    margin-bottom: 17px;
-}
-
-.upload-panel {
-    background: linear-gradient(145deg, #FFFFFF, #F4F7EF);
-    border: 1px solid #E0E8DC;
-    border-radius: 22px;
-    padding: 23px;
-}
-
-.upload-icon {
-    width: 65px;
-    height: 65px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 20px;
-    background: #EAF1E6;
-    color: var(--forest);
-    font-size: 32px;
-    margin-bottom: 15px;
-}
-
-.upload-title {
-    font-size: 19px;
-    font-weight: 800;
-    color: var(--forest);
-}
-
-.upload-description {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-[data-testid="stFileUploader"] {
-    background: white;
-    border: 1px dashed #A7B99F;
-    border-radius: 15px;
-    padding: 12px;
-}
-
-[data-testid="stFileUploader"] section {
-    background: transparent;
-}
-
-.stButton > button {
-    width: 100%;
-    background: linear-gradient(110deg, #1D4931, #47764E);
-    color: white;
-    border: 0;
-    border-radius: 13px;
-    min-height: 49px;
-    font-size: 15px;
-    font-weight: 800;
-    transition: all .2s ease;
-    box-shadow: 0 6px 15px rgba(30,75,46,.14);
-}
-
-.stButton > button:hover {
-    background: #173B29;
-    color: white;
-    border: 0;
-    transform: translateY(-1px);
-}
-
-.stButton > button:disabled {
-    background: #C6D1C3;
-    color: #F8FAF5;
-}
-
-.system-card {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 17px;
-    margin-bottom: 12px;
-}
-
-.system-number {
-    min-width: 43px;
-    height: 43px;
-    border-radius: 14px;
-    background: #EDF3E9;
-    color: var(--forest);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 800;
-}
-
-.system-name {
-    color: var(--forest);
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.system-desc {
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 3px;
-}
-
-.result-banner {
-    background: linear-gradient(110deg, #204A32, #416E49);
-    border-radius: 21px;
-    padding: 24px;
-    color: white;
-    margin: 12px 0 18px;
-}
-
-.result-banner .small {
-    color: #D8E7D6;
-    font-size: 12px;
-}
-
-.result-banner .big {
-    color: white;
-    font-size: 25px;
-    font-weight: 800;
-    margin-top: 7px;
-}
-
-.metric-card {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 17px;
-    padding: 18px;
-    min-height: 110px;
-    box-shadow: 0 5px 17px rgba(30,60,35,.035);
-}
-
-.metric-label {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.metric-value {
-    color: var(--forest);
-    font-size: 22px;
-    font-weight: 800;
-    margin-top: 9px;
-    overflow-wrap: anywhere;
-}
-
-.metric-icon {
-    font-size: 20px;
-    margin-bottom: 6px;
-}
-
-.weather-panel {
-    background: #F1F5ED;
-    border: 1px solid #E0E9DA;
-    border-radius: 19px;
-    padding: 20px;
-    margin-top: 18px;
-}
-
-.weather-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--forest);
-    margin-bottom: 15px;
-}
-
-.weather-value {
-    font-size: 19px;
-    font-weight: 800;
-    color: var(--forest);
-}
-
-.weather-label {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.cotton-divider {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #D8E1D3, transparent);
-    margin: 28px 0;
-}
-
-.footer-box {
-    text-align: center;
-    padding: 26px 10px 5px;
-    margin-top: 35px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.footer-brand {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: 4px;
-    color: var(--forest);
-    margin-bottom: 6px;
-}
-
-.stAlert {
-    border-radius: 14px;
-}
-
-[data-testid="stImage"] img {
-    border-radius: 17px;
-}
-
-@media(max-width: 700px) {
-    .verde-hero {
-        padding: 30px 23px;
-    }
-    .hero-brand {
-        font-size: 43px;
-    }
-    .cotton-art {
-        width: 105px;
-        right: 10px;
-        top: 15px;
-        opacity: .45;
-    }
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-# -------------------- COTTON DECORATION --------------------
-
-cotton_svg = """
-<svg viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
-  <g fill="none" stroke="#B9D0B0" stroke-width="3" stroke-linecap="round">
-    <path d="M110 224 Q105 165 111 95"/>
-    <path d="M110 178 Q70 160 44 119"/>
-    <path d="M110 151 Q148 127 170 88"/>
-    <path d="M109 204 Q143 187 164 157"/>
-    <path d="M109 194 Q76 187 56 168"/>
-  </g>
-  <g fill="#DDE9D5" stroke="#F8F6E9" stroke-width="2">
-    <circle cx="43" cy="105" r="23"/>
-    <circle cx="64" cy="94" r="22"/>
-    <circle cx="58" cy="119" r="21"/>
-    <circle cx="169" cy="75" r="23"/>
-    <circle cx="188" cy="89" r="20"/>
-    <circle cx="169" cy="103" r="21"/>
-    <circle cx="109" cy="68" r="23"/>
-    <circle cx="89" cy="78" r="21"/>
-    <circle cx="127" cy="82" r="22"/>
-  </g>
-  <g fill="#A6BE9D">
-    <path d="M108 148 Q65 132 71 115 Q98 119 108 148Z"/>
-    <path d="M111 164 Q153 137 166 147 Q151 169 111 164Z"/>
-    <path d="M108 191 Q70 174 59 186 Q83 205 108 191Z"/>
-  </g>
-  <g fill="#C7B17E">
-    <circle cx="110" cy="102" r="4"/>
-    <circle cx="54" cy="111" r="3"/>
-    <circle cx="177" cy="88" r="3"/>
-  </g>
-</svg>
+BRIDGE = r"""
+(function(){
+ const post=(t,d)=>window.parent.postMessage(Object.assign({isStreamlitMessage:true,type:t},d||{}),'*');
+ const fit=()=>{let h=800;try{h=window.parent.innerHeight}catch(e){}post('streamlit:setFrameHeight',{height:h})};
+ let pending=null,handled=null;
+ function shrink(file,max){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;
+  r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));
+  const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',0.92))};im.src=r.result};
+  r.readAsDataURL(file)})}
+ function finish(raw){
+  $('#ok').disabled=false;const d=D[lang];
+  if(!raw||raw.error){$('#mt').textContent=d.mt;toast((raw&&raw.error)||d.err);return}
+  if(raw.layout==='not_cotton'){$('#mt').textContent=d.mt;toast(lang==='ar'?'الصورة لا تبدو ورقة قطن واضحة. صوّري الورقة عن قرب.':'This does not look like a clear cotton leaf photo.');return}
+  const c=Number(raw.confidence||0);
+  $('#modal').classList.remove('result-mode');
+  showSimpleResult(Object.assign({},raw,{confidence:c<=1?c*100:c}),lang);
+ }
+ window.addEventListener('message',e=>{
+  const m=e.data;if(!m||m.type!=='streamlit:render')return;fit();
+  const r=m.args&&m.args.result;
+  if(r&&pending&&r.id===pending&&handled!==r.id){handled=r.id;pending=null;finish(r.data)}
+ });
+ try{window.parent.addEventListener('resize',fit)}catch(e){}
+ $('#ok').onclick=async()=>{
+  const modal=$('#modal'),ok=$('#ok');
+  if(modal.classList.contains('result-mode')){
+   modal.classList.remove('on','result-mode');$('#resultText').innerHTML='';
+   ok.textContent=D[lang].ok;$('#again').textContent=D[lang].again;show('hero');return}
+  if(!picked){modal.classList.remove('on');return}
+  const d=D[lang];$('#mt').textContent=d.ana;ok.disabled=true;
+  try{const img=await shrink(picked,1024);pending='r'+Date.now();
+   post('streamlit:setComponentValue',{value:{id:pending,lang:lang,image:img},dataType:'json'})
+  }catch(err){ok.disabled=false;toast(d.err)}
+ };
+ post('streamlit:componentReady',{apiVersion:1});fit();
+})();
 """
 
-# -------------------- HERO --------------------
+@st.cache_resource(show_spinner="Preparing VERDE website...")
+def build_site():
+    here = Path(__file__).parent / "site"
+    page_src = here / "index.html"
+    if not page_src.exists():
+        st.error("ملف site/index.html مش موجود على GitHub")
+        st.stop()
 
-st.markdown(f"""
-<div class="verde-hero" dir="{direction}">
-    <div class="hero-content">
-        <div class="hero-brand">VER<span>DE</span></div>
-        <div class="hero-subtitle">{T['subtitle']}</div>
-        <div class="hero-description">{T['description']}</div>
-        <div class="hero-pill">AI VISION &nbsp; • &nbsp; FUZZY LOGIC &nbsp; • &nbsp; RAG</div>
-    </div>
-    <div class="cotton-art">{cotton_svg}</div>
-</div>
-""", unsafe_allow_html=True)
+    out = Path(tempfile.mkdtemp())
+    (out / "images").mkdir()
 
+    # 1) لو الصور موجودة في الريبو نستخدمها
+    if (here / "images").exists():
+        shutil.copytree(here / "images", out / "images", dirs_exist_ok=True)
 
-# -------------------- MAIN INPUT AREA --------------------
-
-col_upload, col_system = st.columns([1.15, 0.85], gap="large")
-
-with col_upload:
-    st.markdown(f"""
-    <div dir="{direction}">
-        <div class="section-heading">🌱 {T['upload_title']}</div>
-        <div class="section-caption">{T['upload_desc']}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown(f"""
-    <div class="upload-panel" dir="{direction}">
-        <div class="upload-icon">🌿</div>
-        <div class="upload-title">{T['upload']}</div>
-        <div class="upload-description">{T['formats']}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    upload = st.file_uploader(
-        T["upload"],
-        type=["jpg", "jpeg", "png", "webp"],
-        label_visibility="collapsed",
-        key="verde_cotton_upload"
-    )
-
-    picture = None
-
-    if upload is not None:
+    # 2) الصور الناقصة ننزلها من الدرايف
+    missing = [n for _, n in IMAGE_NAMES if not (out / "images" / n).exists()]
+    if missing:
         try:
-            picture = Image.open(upload).convert("RGB")
-            st.markdown(
-                f'<div class="section-heading">🖼️ {T["preview"]}</div>',
-                unsafe_allow_html=True
-            )
-            st.image(picture, use_container_width=True)
-        except Exception:
-            st.error("Could not read this image." if not ar else "تعذرت قراءة الصورة.")
+            import gdown
+            dl = Path(tempfile.mkdtemp())
+            gdown.download_folder(DRIVE_URL, output=str(dl), quiet=True, use_cookies=False)
+            files = [p for p in dl.rglob("*") if p.is_file()]
+            for src_name, site_name in IMAGE_NAMES:
+                if (out / "images" / site_name).exists():
+                    continue
+                m = next((p for p in files if p.stem.strip().casefold() == src_name.casefold()), None)
+                if m:
+                    shutil.copy2(m, out / "images" / site_name)
+        except Exception as e:
+            print("Drive download failed:", e)
 
-    analyze = st.button(
-        f"✦ &nbsp; {T['analyze']}",
-        type="primary",
-        use_container_width=True,
-        disabled=picture is None
-    )
+    html = page_src.read_text(encoding="utf-8")
+    end = "</script></body></html>"
+    if end not in html:
+        st.error("نهاية index.html مش صح، لازم تنتهي بـ </script></body></html>")
+        st.stop()
+    html = html.replace(end, BRIDGE + "\n" + end)
+    (out / "index.html").write_text(html, encoding="utf-8")
+    return str(out)
 
+verde_site = components.declare_component("verde_site", path=build_site())
 
-with col_system:
-    st.markdown(f"""
-    <div dir="{direction}">
-        <div class="section-heading">✧ {T['system']}</div>
-        <div class="section-caption">VERDE • Intelligent Cotton Analysis</div>
-    </div>
+def analyze(data_url, lang):
+    try:
+        picture = Image.open(io.BytesIO(base64.b64decode(data_url.split(",", 1)[1]))).convert("RGB")
+        if get_clip_margin(picture) < CLIP_MARGIN_THRESHOLD:
+            return {"layout": "not_cotton"}
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "leaf.png")
+            picture.save(path)
+            result = verde_prepare(path)
+            advice = verde_respond(result, lang, result.get("Weather"))
+        name = result["Predicted_Class"]
+        return json.loads(json.dumps({
+            "layout": advice["layout"], "disease_en": name,
+            "disease_ar": NAMES_AR.get(name, name),
+            "confidence": result["Vision_Confidence"],
+            "risk": advice["risk"], "sections": advice["rag"]["sections"],
+        }, default=str))
+    except Exception as error:
+        return {"error": f"فشل تحليل الصورة: {error}"}
 
-    <div class="system-card" dir="{direction}">
-        <div class="system-number">01</div>
-        <div>
-            <div class="system-name">{T['vision']}</div>
-            <div class="system-desc">EfficientNet-B0 + CLIP Validation</div>
-        </div>
-    </div>
+st.markdown("""<style>
+header, footer, #MainMenu {visibility:hidden}
+.block-container {padding:0 !important; max-width:100% !important}
+iframe {position:fixed; top:0; left:0; width:100vw; height:100vh; border:0; z-index:9999}
+</style>""", unsafe_allow_html=True)
 
-    <div class="system-card" dir="{direction}">
-        <div class="system-number">02</div>
-        <div>
-            <div class="system-name">{T['weather']}</div>
-            <div class="system-desc">NASA POWER + Fuzzy Logic</div>
-        </div>
-    </div>
+if "vr" not in st.session_state:
+    st.session_state.vr, st.session_state.vid = None, None
 
-    <div class="system-card" dir="{direction}">
-        <div class="system-number">03</div>
-        <div>
-            <div class="system-name">{T['advisor']}</div>
-            <div class="system-desc">RAG Knowledge Retrieval + Gemini</div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-
-# -------------------- ANALYSIS --------------------
-
-if analyze and picture is not None:
-
-    st.markdown('<div class="cotton-divider"></div>', unsafe_allow_html=True)
-
-    with st.spinner(T["loading"]):
-        try:
-
-            # Keep the original image validation
-            clip_margin = get_clip_margin(picture)
-
-            if clip_margin < CLIP_MARGIN_THRESHOLD:
-
-                st.warning(T["invalid"])
-
-            else:
-
-                # Keep the original VERDE inference pipeline
-                with tempfile.TemporaryDirectory() as folder:
-                    image_path = os.path.join(folder, "cotton_leaf.png")
-                    picture.save(image_path)
-                    result = verde_prepare(image_path)
-
-                # ---------------- REPORT HEADER ----------------
-
-                st.markdown(f"""
-                <div class="result-banner" dir="{direction}">
-                    <div class="small">VERDE • AI ANALYSIS REPORT</div>
-                    <div class="big">✦ {T['results']}</div>
-                    <div class="small">{T['description']}</div>
-                </div>
-                """, unsafe_allow_html=True)
-
-                disease = result["Predicted_Class"]
-                confidence = result.get("Vision_Confidence", 0)
-                risk_level = result.get("Environmental_Risk_Level", "Not Applicable")
-                risk_score = result.get("Environmental_Risk_Score")
-
-                disease_name = (
-                    NAMES_AR.get(disease, disease) if ar else disease
-                )
-
-                if disease == "Healthy Leaf":
-                    disease_name = T["healthy"]
-
-                risk_name = (
-                    LV_AR.get(risk_level, risk_level) if ar else risk_level
-                )
-
-                if risk_level == "Not Applicable":
-                    risk_name = T["not_applicable"]
-
-                # ---------------- METRIC CARDS ----------------
-
-                st.markdown(
-                    f'<div class="section-heading" dir="{direction}">📊 {T["results"]}</div>',
-                    unsafe_allow_html=True
-                )
-
-                m1, m2, m3 = st.columns(3, gap="medium")
-
-                with m1:
-                    st.markdown(f"""
-                    <div class="metric-card" dir="{direction}">
-                        <div class="metric-icon">🌿</div>
-                        <div class="metric-label">{T['disease']}</div>
-                        <div class="metric-value">{_e(disease_name)}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                with m2:
-                    st.markdown(f"""
-                    <div class="metric-card" dir="{direction}">
-                        <div class="metric-icon">🎯</div>
-                        <div class="metric-label">{T['confidence']}</div>
-                        <div class="metric-value">{confidence:.2f}%</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                with m3:
-                    st.markdown(f"""
-                    <div class="metric-card" dir="{direction}">
-                        <div class="metric-icon">🌦️</div>
-                        <div class="metric-label">{T['risk']}</div>
-                        <div class="metric-value">{_e(risk_name)}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                # ---------------- RISK SCORE ----------------
-
-                if risk_score is not None:
-                    st.markdown(
-                        f'<div class="section-heading">{T["score"]}: {risk_score}/100</div>',
-                        unsafe_allow_html=True
-                    )
-
-                    st.progress(
-                        max(0.0, min(1.0, float(risk_score) / 100))
-                    )
-
-                # ---------------- WEATHER ----------------
-
-                weather_data = result.get("Weather") or {}
-
-                if weather_data:
-
-                    st.markdown(f"""
-                    <div class="weather-panel" dir="{direction}">
-                        <div class="weather-title">☁️ {T['weather_title']}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                    w1, w2, w3 = st.columns(3)
-
-                    weather_metrics = [
-                        (T["temperature"], weather_data.get("temperature"), "°C"),
-                        (T["humidity"], weather_data.get("humidity"), "%"),
-                        (T["rain"], weather_data.get("rainfall"), "mm"),
-                    ]
-
-                    for col, (label, value, unit) in zip(
-                        [w1, w2, w3], weather_metrics
-                    ):
-                        with col:
-                            shown_value = (
-                                f"{float(value):.2f} {unit}"
-                                if value is not None else "N/A"
-                            )
-
-                            st.markdown(f"""
-                            <div class="metric-card" dir="{direction}">
-                                <div class="metric-label">{label}</div>
-                                <div class="weather-value">{shown_value}</div>
-                            </div>
-                            """, unsafe_allow_html=True)
-
-                else:
-                    st.info(T["no_weather"])
-
-                # ---------------- ORIGINAL RAG ADVISOR ----------------
-
-                st.markdown('<div class="cotton-divider"></div>', unsafe_allow_html=True)
-
-                st.markdown(f"""
-                <div dir="{direction}">
-                    <div class="section-heading">📚 {T['recommendations']}</div>
-                    <div class="section-caption">
-                        VERDE Knowledge-Based Agricultural Guidance
-                    </div>
-                </div>
-                """, unsafe_allow_html=True)
-
-                # Uses the original RAG response and source citations
-                st.html(chat_html(result, lang))
-
-        except Exception as error:
-            st.error(
-                ("حدث خطأ أثناء التحليل: " if ar else "Analysis error: ")
-                + str(error)
-            )
+event = verde_site(result=st.session_state.vr, key="verde_ui", default=None)
+if event and event.get("id") != st.session_state.vid:
+    st.session_state.vid = event["id"]
+    st.session_state.vr = {"id": event["id"], "data": analyze(event["image"], event.get("lang", "en"))}
+    st.rerun()
 
 
-# -------------------- FOOTER --------------------
 
-st.markdown(f"""
-<div class="footer-box" dir="{direction}">
-    <div class="footer-brand">VERDE</div>
-    <div>🌱 {T['footer']}</div>
-    <div style="margin-top:10px;font-size:11px">
-        AI Vision &nbsp; • &nbsp; Environmental Risk &nbsp; • &nbsp; RAG
-    </div>
-    <div style="color:#A6B0A3;margin-top:8px">
-        Cotton Leaf Disease Advisory System
-    </div>
-</div>
-""", unsafe_allow_html=True)
+
+
+
+
+
+
+
+
